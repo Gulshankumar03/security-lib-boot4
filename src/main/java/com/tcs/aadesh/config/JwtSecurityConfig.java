@@ -44,7 +44,7 @@ public class JwtSecurityConfig {
 	@ConditionalOnMissingBean
 	public RSAPublicKey jwtPublicKey(SecurityProperties securityProperties) throws Exception {
 
-		String pem = Files.readString(Path.of(securityProperties.getJwt().getPublicKeyPath()));
+		String pem = Files.readString(Path.of(securityProperties.jwt().publicKeyPath()));
 
 		return PemKeyLoader.loadPublicKey(pem);
 	}
@@ -67,7 +67,7 @@ public class JwtSecurityConfig {
 
 		http.authorizeHttpRequests(auth -> {
 
-			for (String rule : securityProperties.getPermitAll()) {
+			for (String rule : securityProperties.permitAll()) {
 				configurePermitAllRule(auth, rule);
 			}
 

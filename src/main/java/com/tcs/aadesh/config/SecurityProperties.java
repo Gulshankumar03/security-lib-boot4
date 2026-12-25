@@ -1,45 +1,34 @@
 package com.tcs.aadesh.config;
 
-
-
-import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.validation.annotation.Validated;
 
-@ConfigurationProperties(prefix = "company.security")
-public class SecurityProperties {
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
-    private Jwt jwt = new Jwt();
+@ConfigurationProperties(prefix = "aadesh.security")
+@Validated
+public record SecurityProperties(
 
-    private List<String> permitAll = new ArrayList<>();
+        @Valid
+        @NotNull(message = "aadesh.security.jwt configuration is required")
+        Jwt jwt,
 
-    public Jwt getJwt() {
-        return jwt;
-    }
+        @NotNull(message = "aadesh.security.permit-all must not be null")
+        List<@NotBlank(message = "aadesh.security.permit-all must not contain blank entries")
+        
+        String> permitAll
 
-    public void setJwt(Jwt jwt) {
-        this.jwt = jwt;
-    }
+) {
 
-    public List<String> getPermitAll() {
-        return permitAll;
-    }
+    public record Jwt(
 
-    public void setPermitAll(List<String> permitAll) {
-        this.permitAll = permitAll;
-    }
+            @NotBlank(message = "aadesh.security.jwt.public-key-path is required and must not be empty")
+            String publicKeyPath
 
-    public static class Jwt {
-
-        private String publicKeyPath;
-
-        public String getPublicKeyPath() {
-            return publicKeyPath;
-        }
-
-        public void setPublicKeyPath(String publicKeyPath) {
-            this.publicKeyPath = publicKeyPath;
-        }
+    ) {
     }
 }
