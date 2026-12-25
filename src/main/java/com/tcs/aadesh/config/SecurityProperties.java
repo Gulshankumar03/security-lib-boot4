@@ -17,10 +17,7 @@ public record SecurityProperties(
         @NotNull(message = "aadesh.security.jwt configuration is required")
         Jwt jwt,
 
-        @NotNull(message = "aadesh.security.permit-all must not be null")
-        List<@NotBlank(message = "aadesh.security.permit-all must not contain blank entries")
-        
-        String> permitAll
+        List<String> permitAll
 
 ) {
 

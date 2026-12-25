@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.security.interfaces.RSAPublicKey;
 import java.util.Set;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -24,8 +25,10 @@ import com.tcs.aadesh.filter.LoginSessionFilter;
 import com.tcs.aadesh.jwt.PemKeyLoader;
 import com.tcs.aadesh.session.LoginSessionRepository;
 
-@AutoConfiguration(beforeName = { "org.springframework.boot.security.autoconfigure.SecurityAutoConfiguration",
-		"org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration" })
+@AutoConfiguration(beforeName = { 
+		"org.springframework.boot.security.autoconfigure.SecurityAutoConfiguration",
+		"org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration" 
+		})
 
 @EnableConfigurationProperties(SecurityProperties.class)
 public class JwtSecurityConfig {
@@ -58,8 +61,12 @@ public class JwtSecurityConfig {
 
 	@Bean
 	@ConditionalOnMissingBean(SecurityFilterChain.class)
-	public SecurityFilterChain jwtSecurityFilterChain(HttpSecurity http, SecurityProperties securityProperties,
-			@Lazy LoginSessionRepository loginSessionRepository) throws Exception {
+	public SecurityFilterChain jwtSecurityFilterChain(
+			HttpSecurity http, 
+			SecurityProperties securityProperties,
+			@Lazy LoginSessionRepository loginSessionRepository, 
+			ObjectProvider<SecurityFilterRegistration> registrations,
+			ObjectProvider<SecurityChainCustomizer> customizers) throws Exception {
 
 		http.csrf(csrf -> csrf.disable());
 
@@ -77,6 +84,46 @@ public class JwtSecurityConfig {
 		http.oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
 
 		http.addFilterAfter(new LoginSessionFilter(loginSessionRepository), BearerTokenAuthenticationFilter.class);
+		
+		// 1. simple registrations (position enum)
+		for (SecurityFilterRegistration reg : registrations.orderedStream().toList()) {
+			switch (reg.position()) {
+				case BEFORE_AUTHENTICATION ->
+					http.addFilterBefore(reg.filter(), BearerTokenAuthenticationFilter.class);
+				case BEFORE_SESSION_CHECK ->
+					http.addFilterBefore(reg.filter(), LoginSessionFilter.class);
+				case AFTER_SESSION_CHECK ->
+					http.addFilterAfter(reg.filter(), LoginSessionFilter.class);
+				default ->
+					throw new IllegalStateException("Unsupported filter position: " + reg.position());
+			}
+		}
+		
+		/*
+		 *In a service (For registering filters into spring security filter chain):
+		 * 
+		 * @Configuration public class OrderSecurityCustomization {
+		 * 
+		 * @Bean
+		 * 
+		 * @Order(1) public SecurityChainCustomizer auditFilterCustomizer(AuditService
+		 * auditService) { return http -> http.addFilterAfter(new
+		 * AuditFilter(auditService), LoginSessionFilter.class); } }
+		 */
+
+		// 2. advanced customizers (full HttpSecurity access)
+		for (SecurityChainCustomizer customizer : customizers.orderedStream().toList()) {
+			customizer.customize(http);
+		}
+		
+
+		/*
+		 * In a service (For registering filters into spring security filter chain):
+		 * 
+		 * @Bean public SecurityFilterRegistration auditFilter(AuditService
+		 * auditService) { return new SecurityFilterRegistration(new
+		 * AuditFilter(auditService), FilterPosition.AFTER_SESSION_CHECK); }
+		 */
 
 		return http.build();
 	}
