@@ -1,2 +1,3 @@
 com.tcs.aadesh.config.JwtSecurityConfig
+com.tcs.aadesh.config.ApiLoggingAutoConfiguration
 com.tcs.aadesh.session.LoginSessionAutoConfiguration

@@ -21,6 +21,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 
+import com.tcs.aadesh.config.properties.SecurityProperties;
 import com.tcs.aadesh.filter.LoginSessionFilter;
 import com.tcs.aadesh.jwt.PemKeyLoader;
 import com.tcs.aadesh.session.LoginSessionRepository;

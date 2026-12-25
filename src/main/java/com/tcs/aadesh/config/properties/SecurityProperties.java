@@ -1,4 +1,4 @@
-package com.tcs.aadesh.config;
+package com.tcs.aadesh.config.properties;
 
 import java.util.List;
 
